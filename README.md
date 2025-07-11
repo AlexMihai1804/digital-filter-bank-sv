@@ -1,10 +1,10 @@
-# Digital Filter Bank for Vivado
+# Digital Filter Bank
 
-Cleaned-up SystemVerilog repository for a Vivado project built around a bank of configurable digital input filters. The original work was done in July 2025; this repository keeps only the source files needed to understand, simulate, and recreate the project.
+SystemVerilog project built around a bank of configurable digital input filters. The project was developed during 7-11 July 2025 as part of the Infineon Design And Verification Summer School.
 
 ## Overview
 
-The design targets a Spartan-7 device (`xc7s50csga324-1`) and implements 17 identical input-processing channels. Each channel contains:
+The design implements 17 identical input-processing channels. Each channel contains:
 
 - a synchronizer (`sync.sv`) for an asynchronous input bit;
 - a configurable digital filter (`filt.sv`);
@@ -17,10 +17,9 @@ At the top level, [`top.sv`](./rtl/top.sv) instantiates all 17 channels, exposes
 ```text
 rtl/       synthesizable SystemVerilog sources
 tb/        simulation-only packages and testbenches
-vivado/    Tcl script for recreating the project in Vivado
 ```
 
-Generated Vivado artifacts, implementation results, simulation databases, and constraints are intentionally excluded.
+Generated build artifacts, simulation databases, and constraints are intentionally excluded.
 
 ## Source Files
 
@@ -46,6 +45,8 @@ Generated Vivado artifacts, implementation results, simulation databases, and co
 
 - `N = 17`: number of filter channels
 - `addr_width = 5`: register address width
+
+These values are defined in [`rtl/package_global.sv`](./rtl/package_global.sv), so the channel count and register address width can be changed from the package. The same package also defines the packed `reg_type` used for the per-channel configuration registers.
 
 ### Per-channel configuration register
 
@@ -107,18 +108,4 @@ The top module exposes a minimal register bus:
 | `w_data_i` | input | 8-bit write data |
 | `r_data_o` | output | 8-bit read data |
 
-## Recreate the Vivado Project
-
-From a Vivado Tcl console:
-
-```tcl
-cd <repo_root>
-source vivado/create_project.tcl
-```
-
-The script rebuilds a fresh project using the cleaned source tree and does not add any constraints file.
-
-## Notes
-
-- No `.xdc` or other constraint files are included in this repository.
-- Vivado-generated folders such as `.runs`, `.sim`, `.cache`, `.hw`, and `.ip_user_files` are not part of version control.
+No `.xdc` or other constraint files are included in this repository.
