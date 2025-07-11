@@ -4,6 +4,8 @@ SystemVerilog project built around a bank of configurable digital input filters.
 
 ## Overview
 
+The design acts as a configurable input-conditioning block for raw digital signals. Instead of using the incoming bits directly, each signal is first synchronized to the local clock domain and then passed through a programmable filter window. This makes the block useful for signals that may arrive asynchronously, may contain short glitches, or need a debounce-style qualification before being considered valid.
+
 The design implements 17 identical input-processing channels. Each channel contains:
 
 - a synchronizer (`sync.sv`) for an asynchronous input bit;
@@ -11,6 +13,12 @@ The design implements 17 identical input-processing channels. Each channel conta
 - register-controlled behavior stored in a shared register bank (`regs.sv`).
 
 At the top level, [`top.sv`](./rtl/top.sv) instantiates all 17 channels, exposes a simple register interface, and OR-reduces the per-channel interrupt pulses into a single `int_pulse_out`.
+
+In practice, the signal flow is:
+
+`raw input bit -> synchronizer -> digital filter -> filtered channel output`
+
+If interrupt generation is enabled for a channel, the filter can also generate a pulse when a validated transition is detected. These per-channel pulses are collected in the register bank as sticky status bits and are also combined into the global `int_pulse_out` output.
 
 ## Repository Layout
 
@@ -41,6 +49,17 @@ Generated build artifacts, simulation databases, and constraints are intentional
 
 ## Design Details
 
+### What the block does
+
+For each of the 17 inputs, the design lets you choose how aggressively the signal is filtered before it reaches the corresponding output:
+
+- no filtering, where the synchronized signal is passed through directly;
+- rising-edge filtering, where the input must stay high long enough before the output changes;
+- falling-edge filtering, where the input must stay low long enough before the output changes;
+- rise-and-fall filtering, where both transitions must remain stable for the selected window.
+
+This means each channel can behave like a configurable debounce or glitch-rejection stage, depending on the selected mode and window length.
+
 ### Global parameters
 
 - `N = 17`: number of filter channels
@@ -58,6 +77,12 @@ Each channel is configured with one 8-bit packed register:
 | 6 | `int_en` | enables interrupt pulse generation |
 | 5:2 | `window_size` | selects the debounce/filter window |
 | 1:0 | `filter_type` | selects the filtering mode |
+
+So, from the package and register definition, you can control:
+
+- how many channels exist in the design;
+- how wide the register address bus is;
+- for each channel, the synchronizer reset behavior, interrupt enable, filter window, and filter type.
 
 ### Filter modes
 
@@ -107,5 +132,7 @@ The top module exposes a minimal register bus:
 | `addr_i` | input | register address |
 | `w_data_i` | input | 8-bit write data |
 | `r_data_o` | output | 8-bit read data |
+
+This interface is used to configure each channel independently and to read back the interrupt status registers.
 
 No `.xdc` or other constraint files are included in this repository.
