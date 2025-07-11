@@ -1,0 +1,33 @@
+# Vivado generated content
+*.Xil/
+.Xil/
+build/
+project_*.cache/
+project_*.hw/
+project_*.ip_user_files/
+project_*.runs/
+project_*.sim/
+project_*.srcs/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.xpr
+*.lpr
+*.jou
+*.log
+*.pb
+*.str
+*.wdb
+*.wdf
+*.dcp
+*.bit
+*.mcs
+*.ltx
+
+# Editors and OS files
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
